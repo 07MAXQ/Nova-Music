@@ -1,0 +1,38 @@
+name: Release validator tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/check_release.py'
+      - 'tests/**'
+      - '.github/workflows/release-validator.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check_release.py'
+      - 'tests/**'
+      - '.github/workflows/release-validator.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Test the release validator
+        run: python -m unittest discover -s tests -v
