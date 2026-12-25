@@ -7,11 +7,20 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 
-def verify_bundle(installer: Path, checksum: Path, source: Path) -> str:
+def validate_installer(installer: Path) -> None:
     if installer.suffix.lower() != '.msi' or not installer.is_file():
         raise ValueError('Installer must be an existing .msi file.')
     if installer.stat().st_size == 0:
         raise ValueError('Installer is empty.')
+
+
+def installer_sha256(installer: Path) -> str:
+    with installer.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def verify_bundle(installer: Path, checksum: Path, source: Path) -> str:
+    validate_installer(installer)
 
     lines = [line.strip() for line in checksum.read_text(encoding='utf-8-sig').splitlines() if line.strip()]
     if len(lines) != 1:
@@ -19,8 +28,7 @@ def verify_bundle(installer: Path, checksum: Path, source: Path) -> str:
     entry = re.fullmatch(r'([0-9a-fA-F]{64})(?:\s+\*?(.+))?', lines[0])
     if not entry or (entry[2] is not None and entry[2] != installer.name):
         raise ValueError('Checksum entry must be a SHA-256 digest for this installer.')
-    with installer.open('rb') as stream:
-        actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+    actual = installer_sha256(installer)
     if actual != entry[1].lower():
         raise ValueError('Installer SHA-256 does not match the checksum file.')
 
