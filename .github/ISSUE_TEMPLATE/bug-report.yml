@@ -1,0 +1,41 @@
+name: Сообщить об ошибке
+description: Опишите сбой в Nova Music для Windows.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Это публичный отчёт. Не вставляйте пароли, токены или другие личные данные.
+        Если прикладываете снимок экрана, скройте личные данные.
+  - type: input
+    id: app-version
+    attributes:
+      label: Версия Nova Music
+    validations:
+      required: true
+  - type: input
+    id: windows-version
+    attributes:
+      label: Версия Windows
+      placeholder: Например, Windows 11 24H2
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги воспроизведения
+      placeholder: Опишите, что вы делали до появления ошибки.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что должно было произойти?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Что произошло на самом деле?
+      description: Если есть текст ошибки, приведите его без личных данных.
+    validations:
+      required: true
